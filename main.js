@@ -11,8 +11,7 @@ document.getElementById("palette06").addEventListener("click", addColour);
 document.getElementById("palette07").addEventListener("click", addColour);
 document.getElementById("palette08").addEventListener("click", addColour);
 
-
-function addColour(e){
+function addColour(e) {
   let buttonClicked = e.target;
   let backgroundColour = getComputedStyle(buttonClicked).backgroundColor;
   currentColour = backgroundColour;
@@ -20,7 +19,7 @@ function addColour(e){
   setBrushColour(newAlphaColour);
 }
 
-function dryingBrush(){
+function dryingBrush() {
   waterAmount = waterAmount - dryAmount;
   let newColour = rgbaFromRGBString(currentColour, waterAmount);
   setBrushColour(newColour);
@@ -31,7 +30,7 @@ document.getElementById("waterCupMouth").addEventListener("click", () => {
 });
 
 /* expects an rgb() string and a=n alpha value as a number */
-function rgbaFromRGBString(rgbString, newAlpha){
+function rgbaFromRGBString(rgbString, newAlpha) {
   /* first we need to get the number values from our string */
   /* the below will return an array with our seperate r,g,b values */
   let colours = rgbString.match(/\d+/g);
@@ -43,10 +42,9 @@ function rgbaFromRGBString(rgbString, newAlpha){
   return newRGBAString;
 }
 
-function setBrushColour(newColour){
+function setBrushColour(newColour) {
   ctx.strokeStyle = newColour;
 }
-
 
 /////////////////////////////////////// undo / redo
 
@@ -63,9 +61,7 @@ document.getElementById("undoBtn").addEventListener("click", () => {
   // drawDataURLToCanvas(prevState);
 });
 
-document.getElementById("redoBtn").addEventListener("click", () => {
-
-});
+document.getElementById("redoBtn").addEventListener("click", () => {});
 
 // this is an example of user controlled save state
 document.getElementById("saveStateBtn").addEventListener("click", () => {
@@ -76,14 +72,24 @@ document.getElementById("saveFileBtn").addEventListener("click", () => {
   let canvasCapture = canvas.toDataURL();
   /* remember to comment or delete below console if using in production */
   console.log(canvasCapture);
+  // create a link element
+  const downloadLink = document.createElement("a");
+  // set image data as href
+  downloadLink.href = canvasCapture;
+  // set filename
+  downloadLink.download = "myImage.png";
+  // simulated the click
+  downloadLink.click();
+  // remove link once we're done
+  downloadLink.remove();
 });
 
 // takes in an img url and puts it on the canvas
-function drawDataURLToCanvas(imgDataURL){
+function drawDataURLToCanvas(imgDataURL) {
   /* create img element */
   let img2Draw = new Image();
   /* create an event listener to trigger on src loading */
-  img2Draw.addEventListener("load", function drawOnLoad(){
+  img2Draw.addEventListener("load", function drawOnLoad() {
     /* clear what's already on the canvas */
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     /* draw the img using the canvas context - ctx is created in konvaSetup.js */
@@ -97,40 +103,41 @@ function drawDataURLToCanvas(imgDataURL){
     img2Draw.remove();
   });
   /* give the element a source, kicking off the event listener */
-  img2Draw.src = imgDataURL;  
+  img2Draw.src = imgDataURL;
 }
 
-function saveNewState(){
+// this triggers when user finishes drawing a line
+
+function saveNewState() {
   // send old current state to end of undo array
-
+  undoStack.push(currentState);
   // update current state
-
+  currentState = canvas.toDataURL();
   // reset redo stack
-
+  redoStack = [];
 }
 
-function undoState(){
+function undoState() {
   //  check if undo available
-  if (undoStack.length > 0){
+  if (undoStack.length > 0) {
     // send old current state to end of redo array
-
+    redoStack.push(currentState);
     // set canvas to last state in the stack
-
-
+    let undoURL = undoStack.pop();
+    drawDataURLToCanvas(undoURL);
     // as well as current state
-
+    currentState = undoURL;
   }
 }
 
-function redoState(){
+function redoState() {
   //  check if redo available
-  if (redoStack.length > 0){
+  if (redoStack.length > 0) {
     // send old current state to end of undo array
-
+    undoStack.push(currentState);
     // set canvas to last state in the stack
-
-
+    let redoURL = redoStack.pop();
+    drawDataURLToCanvas(redoURL);
     // as well as current state
-
   }
 }
